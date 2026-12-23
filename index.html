@@ -1,24 +1,991 @@
+```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Luma Apps — Glowa &amp; Looma</title>
+  <title>Glowa by Luma Apps — Skincare &amp; INCI Scanner</title>
+  <meta name="description" content="Check skincare ingredients before you buy. Scan INCI labels, spot pore-clogging formulas, compare products side-by-side, and find smart dupes with Glowa." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
-    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: #fdf5f7; color: #2b2228; display: flex; align-items: center; justify-content: center; min-height: 100vh; margin: 0; padding: 24px; text-align: center; }
-    .card { background: #ffffff; max-width: 460px; width: 100%; padding: 36px 28px; border-radius: 24px; box-shadow: 0 12px 36px rgba(90, 50, 70, 0.08); }
-    h1 { margin: 0 0 8px; font-size: 28px; }
-    p { margin: 0 0 24px; color: #6b5862; line-height: 1.5; }
-    a.btn { display: inline-block; background: #2b2228; color: #fff; text-decoration: none; padding: 14px 24px; border-radius: 999px; font-weight: 600; }
-    .small { margin-top: 20px; font-size: 13px; color: #9a8590; }
+    :root {
+      --bg: #fff9fa;
+      --bg-soft: #fdf0f4;
+      --surface: rgba(255, 255, 255, 0.84);
+      --surface-solid: #ffffff;
+      --ink: #2a1d24;
+      --ink-soft: #6c5661;
+      --ink-muted: #9b8590;
+      --rose: #d97a99;
+      --rose-deep: #b85678;
+      --blush: #f7dbe5;
+      --pearl: #f9ecee;
+      --champagne: #e8cdb8;
+      --border: rgba(217, 122, 153, 0.18);
+      --shadow-sm: 0 8px 24px rgba(130, 68, 92, 0.06);
+      --shadow-md: 0 20px 55px rgba(130, 68, 92, 0.11);
+      --radius-lg: 28px;
+      --radius-md: 20px;
+      --serif: "Cormorant Garamond", Georgia, serif;
+      --sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: var(--sans);
+      color: var(--ink);
+      background:
+        radial-gradient(900px 600px at 8% -5%, #fde4ed 0%, transparent 62%),
+        radial-gradient(780px 520px at 96% 12%, #f9e8df 0%, transparent 58%),
+        radial-gradient(700px 500px at 50% 65%, #fcecf1 0%, transparent 65%),
+        var(--bg);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 22px;
+    }
+
+    /* NAV */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      background: rgba(255, 249, 250, 0.78);
+      border-bottom: 1px solid rgba(217, 122, 153, 0.12);
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 70px;
+      gap: 16px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--serif);
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+    }
+
+    .brand-dot {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #fff 0%, #f5bfd0 45%, #d97a99 100%);
+      box-shadow: 0 6px 16px rgba(217, 122, 153, 0.35);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      color: #fff;
+      font-family: var(--sans);
+      font-weight: 700;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 26px;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--ink-soft);
+    }
+
+    .nav-links a:hover {
+      color: var(--rose-deep);
+    }
+
+    .nav-cta {
+      background: var(--ink);
+      color: #fff !important;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+
+    .nav-cta:hover {
+      transform: translateY(-1px);
+      background: #402c36;
+    }
+
+    /* HERO */
+    .hero {
+      padding: 68px 0 56px;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 48px;
+      align-items: center;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.88);
+      border: 1px solid var(--border);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--rose-deep);
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 22px;
+    }
+
+    h1 {
+      font-family: var(--serif);
+      font-size: clamp(44px, 6vw, 68px);
+      line-height: 1.03;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+      margin-bottom: 20px;
+    }
+
+    h1 em {
+      font-style: italic;
+      color: var(--rose-deep);
+    }
+
+    .hero-copy {
+      font-size: 16.5px;
+      color: var(--ink-soft);
+      max-width: 520px;
+      margin-bottom: 30px;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      padding: 14px 24px;
+      border-radius: 999px;
+      font-size: 14.5px;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #2a1d24 0%, #4b313e 100%);
+      color: #fff;
+      box-shadow: 0 12px 28px rgba(42, 29, 36, 0.22);
+    }
+
+    .btn-rose {
+      background: linear-gradient(135deg, #df85a3 0%, #c15e80 100%);
+      color: #fff;
+      box-shadow: 0 12px 28px rgba(193, 94, 128, 0.28);
+    }
+
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.85);
+      color: var(--ink);
+      border: 1px solid var(--border);
+    }
+
+    .trust-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+      margin-top: 28px;
+      font-size: 13px;
+      color: var(--ink-muted);
+      font-weight: 500;
+    }
+
+    .trust-strip span {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .trust-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--rose);
+    }
+
+    /* GLOWY MOCKUP CARD */
+    .hero-visual {
+      position: relative;
+      display: flex;
+      justify-content: center;
+    }
+
+    .glow-orb {
+      position: absolute;
+      inset: 10% 8%;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(242, 166, 192, 0.45) 0%, rgba(247, 214, 198, 0.25) 55%, transparent 72%);
+      filter: blur(28px);
+      z-index: 0;
+    }
+
+    .glass-card {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 360px;
+      background: linear-gradient(165deg, rgba(255, 255, 255, 0.94) 0%, rgba(253, 241, 245, 0.88) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      border-radius: 32px;
+      padding: 26px;
+      box-shadow: var(--shadow-md);
+      backdrop-filter: blur(18px);
+    }
+
+    .mini-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+    }
+
+    .mini-title {
+      font-family: var(--serif);
+      font-size: 22px;
+      font-weight: 700;
+    }
+
+    .score-pill {
+      background: #e9f8f0;
+      color: #1f7a4d;
+      font-weight: 700;
+      font-size: 13px;
+      padding: 6px 12px;
+      border-radius: 999px;
+    }
+
+    .product-preview {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .product-preview-name {
+      font-weight: 700;
+      font-size: 14.5px;
+      margin-bottom: 4px;
+    }
+
+    .product-preview-sub {
+      font-size: 12.5px;
+      color: var(--ink-muted);
+      margin-bottom: 12px;
+    }
+
+    .check-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .tag {
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: var(--pearl);
+      color: var(--rose-deep);
+    }
+
+    .tag-ok {
+      background: #edf9f2;
+      color: #217a4d;
+    }
+
+    .mini-bar-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink-soft);
+      margin: 12px 0 6px;
+    }
+
+    .mini-bar {
+      height: 8px;
+      border-radius: 999px;
+      background: #f4e2e8;
+      overflow: hidden;
+    }
+
+    .mini-bar-fill {
+      height: 100%;
+      width: 94%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #e79ab3, #c15e80);
+    }
+
+    /* SECTIONS */
+    section {
+      padding: 72px 0;
+    }
+
+    .section-head {
+      text-align: center;
+      max-width: 640px;
+      margin: 0 auto 44px;
+    }
+
+    .section-kicker {
+      font-size: 12px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--rose-deep);
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    h2 {
+      font-family: var(--serif);
+      font-size: clamp(34px, 4.4vw, 48px);
+      line-height: 1.08;
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+
+    .section-sub {
+      color: var(--ink-soft);
+      font-size: 15.5px;
+    }
+
+    /* FEATURES */
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 22px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 30px 26px;
+      box-shadow: var(--shadow-sm);
+      backdrop-filter: blur(12px);
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .icon-circle {
+      width: 48px;
+      height: 48px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #fce5ee, #f7d9e3);
+      color: var(--rose-deep);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      margin-bottom: 18px;
+    }
+
+    .card h3 {
+      font-family: var(--serif);
+      font-size: 26px;
+      font-weight: 600;
+      margin-bottom: 8px;
+      line-height: 1.15;
+    }
+
+    .card p {
+      color: var(--ink-soft);
+      font-size: 14.5px;
+    }
+
+    /* PRICING */
+    .pricing-wrap {
+      background: linear-gradient(160deg, rgba(255, 255, 255, 0.9), rgba(252, 236, 242, 0.85));
+      border: 1px solid rgba(217, 122, 153, 0.2);
+      border-radius: 36px;
+      padding: 52px 34px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .pricing-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 22px;
+      max-width: 820px;
+      margin: 0 auto;
+    }
+
+    .plan-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 26px;
+      padding: 32px 28px;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .plan-card.featured {
+      border: 1.5px solid var(--rose);
+      box-shadow: 0 16px 40px rgba(217, 122, 153, 0.18);
+    }
+
+    .save-badge {
+      position: absolute;
+      top: -13px;
+      right: 22px;
+      background: linear-gradient(135deg, #df85a3, #c15e80);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      padding: 6px 12px;
+      border-radius: 999px;
+    }
+
+    .plan-name {
+      font-family: var(--serif);
+      font-size: 28px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .plan-price {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      margin: 8px 0 18px;
+    }
+
+    .plan-price strong {
+      font-size: 42px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .plan-price span {
+      color: var(--ink-muted);
+      font-size: 14px;
+    }
+
+    .plan-list {
+      list-style: none;
+      margin-bottom: 26px;
+      flex: 1;
+    }
+
+    .plan-list li {
+      font-size: 14px;
+      color: var(--ink-soft);
+      padding: 6px 0;
+      display: flex;
+      gap: 9px;
+      align-items: flex-start;
+    }
+
+    .plan-list li::before {
+      content: "✓";
+      color: var(--rose-deep);
+      font-weight: 700;
+    }
+
+    .pricing-note {
+      text-align: center;
+      margin-top: 22px;
+      font-size: 13px;
+      color: var(--ink-muted);
+    }
+
+    /* AFFILIATE PICKS */
+    .pick-badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--rose-deep);
+      background: var(--pearl);
+      padding: 5px 10px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+
+    .pick-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 16px;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--rose-deep);
+    }
+
+    .pick-link:hover {
+      text-decoration: underline;
+    }
+
+    .disclosure {
+      text-align: center;
+      font-size: 12.5px;
+      color: var(--ink-muted);
+      margin-top: 20px;
+    }
+
+    /* LOOMA BANNER */
+    .looma-banner {
+      background: linear-gradient(135deg, #2a1d24 0%, #482d3a 100%);
+      color: #fff;
+      border-radius: 32px;
+      padding: 44px 36px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      flex-wrap: wrap;
+      box-shadow: var(--shadow-md);
+    }
+
+    .looma-banner h2 {
+      color: #fff;
+      font-size: clamp(28px, 3.6vw, 40px);
+      margin-bottom: 8px;
+    }
+
+    .looma-banner p {
+      color: rgba(255, 255, 255, 0.78);
+      max-width: 540px;
+      font-size: 15px;
+    }
+
+    .coming-pill {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      color: #ffdce8;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+    }
+
+    /* FOOTER */
+    footer {
+      padding: 48px 0 40px;
+      border-top: 1px solid rgba(217, 122, 153, 0.14);
+      color: var(--ink-muted);
+      font-size: 13.5px;
+    }
+
+    .footer-inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+
+    .footer-links {
+      display: flex;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .footer-links button {
+      background: none;
+      border: none;
+      color: var(--ink-soft);
+      font-family: var(--sans);
+      font-size: 13.5px;
+      font-weight: 500;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .footer-links button:hover {
+      color: var(--rose-deep);
+      text-decoration: underline;
+    }
+
+    /* MODAL */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(42, 29, 36, 0.45);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: #fff;
+      border-radius: 26px;
+      max-width: 560px;
+      width: 100%;
+      max-height: 82vh;
+      overflow-y: auto;
+      padding: 32px 28px;
+      box-shadow: 0 24px 70px rgba(42, 29, 36, 0.25);
+      position: relative;
+    }
+
+    .modal h3 {
+      font-family: var(--serif);
+      font-size: 30px;
+      margin-bottom: 12px;
+    }
+
+    .modal p {
+      font-size: 14px;
+      color: var(--ink-soft);
+      margin-bottom: 12px;
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 18px;
+      right: 18px;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--ink);
+      font-size: 18px;
+      cursor: pointer;
+    }
+
+    /* RESPONSIVE */
+    @media (max-width: 860px) {
+      .hero-grid,
+      .grid-3,
+      .pricing-grid {
+        grid-template-columns: 1fr;
+      }
+      .nav-links a:not(.nav-cta) {
+        display: none;
+      }
+      .hero {
+        padding: 44px 0 36px;
+      }
+      .pricing-wrap {
+        padding: 36px 20px;
+      }
+      .looma-banner {
+        padding: 32px 24px;
+      }
+    }
   </style>
 </head>
 <body>
-  <div class="card">
-    <h1>Luma Apps</h1>
-    <p>Official developer page for <strong>Glowa: Skincare &amp; INCI Scanner</strong> — check ingredients, spot pore-clogging formulas, and compare skincare products before you buy.</p>
-    <a class="btn" href="https://play.google.com/store/apps/details?id=com.glowa.skincarescanner">Get Glowa on Google Play</a>
-    <p class="small">Support: vegacatalina2025@gmail.com</p>
+
+  <header>
+    <div class="container nav">
+      <a class="brand" href="#">
+        <span class="brand-dot">G</span>
+        <span>Luma Apps</span>
+      </a>
+      <nav class="nav-links">
+        <a href="#features">Features</a>
+        <a href="#pro">Glowa PRO</a>
+        <a href="#picks">Skincare Picks</a>
+        <a class="nav-cta" href="https://play.google.com/store/apps/details?id=com.glowa.skincarescanner" target="_blank" rel="noopener">Get Glowa</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- HERO -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <div class="eyebrow">✦ AI Skincare &amp; INCI Scanner</div>
+          <h1>Know what touches <em>your skin</em> before you buy.</h1>
+          <p class="hero-copy">
+            Scan any skincare label or barcode in seconds. Glowa spots pore-clogging ingredients, checks fungal acne safety, compares products side-by-side, and finds smarter dupes tailored to your skin profile.
+          </p>
+          <div class="btn-row">
+            <a class="btn btn-primary" href="https://play.google.com/store/apps/details?id=com.glowa.skincarescanner" target="_blank" rel="noopener">
+              Download Free on Google Play
+            </a>
+            <a class="btn btn-ghost" href="#pro">Explore Glowa PRO</a>
+          </div>
+          <div class="trust-strip">
+            <span><i class="trust-dot"></i> Non-comedogenic checks</span>
+            <span><i class="trust-dot"></i> Fungal acne-safe filter</span>
+            <span><i class="trust-dot"></i> Side-by-side compare</span>
+          </div>
+        </div>
+
+        <div class="hero-visual">
+          <div class="glow-orb"></div>
+          <div class="glass-card">
+            <div class="mini-header">
+              <span class="mini-title">Glowa Scan</span>
+              <span class="score-pill">94% Match</span>
+            </div>
+            <div class="product-preview">
+              <div class="product-preview-name">Soothing Barrier Toner</div>
+              <div class="product-preview-sub">INCI label verified in 2 seconds</div>
+              <div class="check-tags">
+                <span class="tag tag-ok">✓ Pore-Safe</span>
+                <span class="tag tag-ok">✓ Fungal Safe</span>
+                <span class="tag">Barrier Care</span>
+              </div>
+            </div>
+            <div class="mini-bar-row">
+              <span>Skin Compatibility</span>
+              <span>94 / 100</span>
+            </div>
+            <div class="mini-bar">
+              <div class="mini-bar-fill"></div>
+            </div>
+            <div class="product-preview" style="margin-top:14px; margin-bottom:0;">
+              <div class="product-preview-name">Smart Verdict</div>
+              <div class="product-preview-sub" style="margin-bottom:0;">Gentle daily match for combination &amp; acne-prone skin. Zero harsh drying alcohols detected.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FEATURES -->
+    <section id="features">
+      <div class="container">
+        <div class="section-head">
+          <div class="section-kicker">Why Glowa</div>
+          <h2>Glass-skin clarity in one scan.</h2>
+          <p class="section-sub">Stop guessing in the beauty aisle. Every label is decoded into clear, calm answers built around your unique skin type.</p>
+        </div>
+        <div class="grid-3">
+          <article class="card">
+            <div class="icon-circle">✦</div>
+            <h3>Instant INCI Scan</h3>
+            <p>Snap a photo of any ingredient list or barcode to reveal hidden comedogenic oils, irritants, and active highlights in seconds.</p>
+          </article>
+          <article class="card">
+            <div class="icon-circle">⇄</div>
+            <h3>Compare A vs B</h3>
+            <p>Torn between two viral serums or toners? Put them side-by-side for a clear winner verdict based on your exact skin profile.</p>
+          </article>
+          <article class="card">
+            <div class="icon-circle">♡</div>
+            <h3>Smart Dupes &amp; Safety</h3>
+            <p>Discover gentler or more affordable alternatives and check fungal acne safety before adding anything new to your cart.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- GLOWA PRO PRICING -->
+    <section id="pro">
+      <div class="container">
+        <div class="pricing-wrap">
+          <div class="section-head">
+            <div class="section-kicker">Glowa PRO</div>
+            <h2>Simple pricing. Zero ads.</h2>
+            <p class="section-sub">Cheaper than similar AI beauty scanners — unlock unlimited scans and receive your personal PRO access key by email right after checkout.</p>
+          </div>
+          <div class="pricing-grid">
+            <div class="plan-card">
+              <div class="plan-name">Monthly</div>
+              <div class="plan-price"><strong>$3.99</strong><span>/ month</span></div>
+              <ul class="plan-list">
+                <li>Unlimited AI ingredient &amp; barcode scans</li>
+                <li>Side-by-side A vs B product comparisons</li>
+                <li>Pore-clogging &amp; fungal acne-safe checks</li>
+                <li>100% ad-free Glowa experience</li>
+              </ul>
+              <!-- Zamijeni #payhip-monthly sa pravim Payhip linkom -->
+              <a class="btn btn-ghost" href="#payhip-monthly" onclick="handleProClick(event, 'Monthly')">Choose Monthly</a>
+            </div>
+            <div class="plan-card featured">
+              <div class="save-badge">Best Value · Save 48%</div>
+              <div class="plan-name">Yearly</div>
+              <div class="plan-price"><strong>$24.99</strong><span>/ year</span></div>
+              <ul class="plan-list">
+                <li>Everything in Glowa PRO Monthly</li>
+                <li>Just $2.08 per month billed yearly</li>
+                <li>Instant PRO license key delivered by email</li>
+                <li>Priority updates &amp; new AI features</li>
+              </ul>
+              <!-- Zamijeni #payhip-yearly sa pravim Payhip linkom -->
+              <a class="btn btn-rose" href="#payhip-yearly" onclick="handleProClick(event, 'Yearly')">Choose Yearly</a>
+            </div>
+          </div>
+          <p class="pricing-note">Secure checkout powered by Payhip (PayPal &amp; Cards). Cancel anytime. Need help? vegacatalina2025@gmail.com</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- AFFILIATE PICKS -->
+    <section id="picks">
+      <div class="container">
+        <div class="section-head">
+          <div class="section-kicker">Editor Picks</div>
+          <h2>Viral skincare worth checking.</h2>
+          <p class="section-sub">Trending K-beauty favorites our community scans most — always check compatibility with your own skin profile first.</p>
+        </div>
+        <div class="grid-3">
+          <article class="card">
+            <span class="pick-badge">Trending Mist</span>
+            <h3>Medicube PDRN Pink Serum Mist</h3>
+            <p>Lightweight glass-skin hydration mist combining PDRN, collagen water, glutathione, and niacinamide for midday glow.</p>
+            <a class="pick-link" href="https://play.google.com/store/apps/details?id=com.glowa.skincarescanner" target="_blank" rel="noopener">Check ingredients in Glowa →</a>
+          </article>
+          <article class="card">
+            <span class="pick-badge">Cult Toner</span>
+            <h3>Anua Heartleaf 77% Soothing Toner</h3>
+            <p>Gentle calming toner popular for redness-prone and sensitive skin routines seeking lightweight daily hydration.</p>
+            <a class="pick-link" href="https://play.google.com/store/apps/details?id=com.glowa.skincarescanner" target="_blank" rel="noopener">Check ingredients in Glowa →</a>
+          </article>
+          <article class="card">
+            <span class="pick-badge">Pore Care</span>
+            <h3>Medicube Zero Pore Pad 2.0</h3>
+            <p>Dual-textured exfoliating toner pads targeting excess oil, enlarged pores, and smoother skin texture.</p>
+            <a class="pick-link" href="https://play.google.com/store/apps/details?id=com.glowa.skincarescanner" target="_blank" rel="noopener">Check ingredients in Glowa →</a>
+          </article>
+        </div>
+        <p class="disclosure">Disclosure: When product shopping links are added here, they may contain affiliate links (#ad #affiliate), meaning Luma Apps may earn a small commission at no extra cost to you.</p>
+      </div>
+    </section>
+
+    <!-- LOOMA -->
+    <section>
+      <div class="container">
+        <div class="looma-banner">
+          <div>
+            <h2>Meet Looma — AI Outfit &amp; Try-On</h2>
+            <p>Our second Luma Apps creation is in testing: scan your wardrobe, discover your color season, and style effortless daily outfits.</p>
+          </div>
+          <span class="coming-pill">Coming Soon to Google Play</span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <div>© 2026 <strong>Luma Apps</strong> · Glowa &amp; Looma · Contact: vegacatalina2025@gmail.com</div>
+      <div class="footer-links">
+        <button type="button" onclick="openModal('privacy')">Privacy Policy</button>
+        <button type="button" onclick="openModal('terms')">Terms</button>
+        <button type="button" onclick="openModal('refund')">Refund Policy</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- LEGAL MODAL -->
+  <div class="modal-backdrop" id="modalBackdrop" onclick="closeModalOnBackdrop(event)">
+    <div class="modal">
+      <button class="modal-close" type="button" onclick="closeModal()">×</button>
+      <h3 id="modalTitle">Policy</h3>
+      <div id="modalBody"></div>
+    </div>
   </div>
+
+  <script>
+    const policies = {
+      privacy: {
+        title: 'Privacy Policy',
+        html: '<p>Luma Apps respects your privacy. Glowa processes scanned ingredient images to return personalized skincare compatibility insights. We do not sell your personal information.</p><p>Free versions display ads served by Google AdMob in accordance with Google policies. If you subscribe to Glowa PRO via our web checkout, payment details are processed securely by our payment provider (Payhip/PayPal) and never stored on our servers.</p><p>For questions or data requests, email <strong>vegacatalina2025@gmail.com</strong>.</p>'
+      },
+      terms: {
+        title: 'Terms & Conditions',
+        html: '<p>Glowa provides cosmetic ingredient analysis for informational and educational purposes only. It is not medical or dermatological advice. Always patch-test new products and consult a dermatologist for skin conditions.</p><p>Glowa PRO subscriptions grant personal, non-transferable access to premium features while active.</p><p>Contact: <strong>vegacatalina2025@gmail.com</strong>.</p>'
+      },
+      refund: {
+        title: 'Refund Policy',
+        html: '<p>You may cancel your Glowa PRO subscription at any time to prevent future billing. If you experience a technical issue unlocking your license key, contact <strong>vegacatalina2025@gmail.com</strong> within 14 days of purchase and we will promptly resolve it or issue a refund.</p>'
+      }
+    };
+
+    function openModal(key) {
+      const p = policies[key];
+      if (!p) return;
+      document.getElementById('modalTitle').textContent = p.title;
+      document.getElementById('modalBody').innerHTML = p.html;
+      document.getElementById('modalBackdrop').classList.add('open');
+    }
+
+    function closeModal() {
+      document.getElementById('modalBackdrop').classList.remove('open');
+    }
+
+    function closeModalOnBackdrop(e) {
+      if (e.target.id === 'modalBackdrop') closeModal();
+    }
+
+    function handleProClick(e, plan) {
+      const href = e.currentTarget.getAttribute('href');
+      if (href.startsWith('#payhip-')) {
+        e.preventDefault();
+        openModal('terms');
+        document.getElementById('modalTitle').textContent = 'Glowa PRO — ' + plan;
+        document.getElementById('modalBody').innerHTML =
+          '<p>Glowa PRO web checkout is launching shortly via Payhip (PayPal &amp; Cards).</p>' +
+          '<p>To get notified or request early access, email <strong>vegacatalina2025@gmail.com</strong>.</p>';
+      }
+    }
+  </script>
 </body>
 </html>
+```
